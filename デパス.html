@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>デパス・サイレースと認知症リスク：最新医学リサーチレポート</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Chosen Palette: Medical Calm (Slate 50 background, Blue 600 primary, Teal 500 secondary, Rose 500 for risk alerts) -->
+    <!-- Application Structure Plan: 
+         A scrollable, dashboard-style interactive report.
+         1. Hero: Direct statement addressing the user's query.
+         2. Executive Summary (結論): The "Yes, but it's complicated" answer upfront.
+         3. Drug Profiler (対象薬の理解): Interactive cards explaining what Depas/Silece are.
+         4. Data Evidence (データとリスク): Chart.js visual showing the correlation between usage duration and dementia risk based on epidemiological studies.
+         5. The Mechanism (なぜ関連が疑われるのか): Tabbed interactive section explaining direct toxicity vs. Protopathic Bias (reverse causation).
+         6. Real-world Dangers (高齢者への真のリスク): Real side effects in the elderly (falls, delirium) using CSS visual indicators.
+         7. Actionable Advice (減薬と対策): Step-by-step accordion on safe tapering and sleep hygiene.
+         This structure moves the user from the immediate anxiety of the question to data-backed understanding, and finally to constructive, safe action.
+    -->
+    <!-- Visualization & Content Choices: 
+         - Usage Duration vs Risk Chart (Bar Chart via Chart.js): To visually demonstrate the dose-response relationship found in observational studies. Interactive toggle to show different study results.
+         - Protopathic Bias Diagram (HTML/CSS layout): Explains complex reverse-causation without SVG/Mermaid by using styled div blocks and arrows (Unicode).
+         - Risk Radar/Donut (Chart.js): Shows the proportion of actual acute side effects (falls, delirium) vs long term dementia risk to put things in perspective.
+         - Interactive Tabs & Accordions: Used to manage dense medical text, allowing users to consume information at their own pace.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&display=swap');
+        body {
+            font-family: 'Noto Sans JP', sans-serif;
+            background-color: #f8fafc; /* slate-50 */
+            color: #334155; /* slate-700 */
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin: 0 auto;
+            height: 40vh;
+            min-height: 300px;
+            max-height: 450px;
+        }
+        .smooth-transition {
+            transition: all 0.3s ease-in-out;
+        }
+        .tab-active {
+            border-bottom: 2px solid #2563eb;
+            color: #2563eb;
+            font-weight: 600;
+        }
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Navigation -->
+    <nav class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <span class="text-2xl mr-2 text-blue-600">⚕️</span>
+                    <span class="font-bold text-xl tracking-tight text-slate-800">Medical Research Report</span>
+                </div>
+                <div class="hidden md:flex items-center space-x-6">
+                    <a href="#summary" class="text-slate-600 hover:text-blue-600 smooth-transition font-medium">結論</a>
+                    <a href="#data" class="text-slate-600 hover:text-blue-600 smooth-transition font-medium">研究データ</a>
+                    <a href="#mechanism" class="text-slate-600 hover:text-blue-600 smooth-transition font-medium">メカニズム</a>
+                    <a href="#action" class="text-slate-600 hover:text-blue-600 smooth-transition font-medium">今後の対策</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="bg-blue-600 text-white py-16 sm:py-24">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <h1 class="text-3xl sm:text-5xl font-bold mb-6 leading-tight">「デパスやサイレースを飲むと<br class="hidden sm:block">認知症が進む」ってホント？</h1>
+            <p class="text-lg sm:text-xl text-blue-100 max-w-3xl mx-auto mb-8">
+                ベンゾジアゼピン系睡眠薬・抗不安薬と認知症リスクに関する最新の医学的知見、データ、そして本当に注意すべき副作用について徹底解説します。
+            </p>
+            <a href="#summary" class="inline-block bg-white text-blue-600 font-bold py-3 px-8 rounded-full shadow-lg hover:bg-blue-50 smooth-transition">
+                リサーチ結果を見る ↓
+            </a>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-20">
+
+        <!-- Section 1: Executive Summary -->
+        <section id="summary" class="scroll-mt-24">
+            <div class="bg-white rounded-2xl shadow-sm p-8 sm:p-10 border-l-4 border-blue-500">
+                <h2 class="text-2xl font-bold text-slate-800 mb-4 flex items-center">
+                    <span class="text-3xl mr-3">💡</span> 結論から言うと…
+                </h2>
+                <div class="text-lg text-slate-700 space-y-4">
+                    <p>長期間の服用と認知症発症の間には<strong>「統計的な関連性（リスク上昇）」は複数の研究で確認されています。</strong></p>
+                    <p>しかし、薬が直接脳の細胞を破壊して認知症を引き起こしているのか（因果関係）については、医学界でも意見が分かれており、<strong>完全には証明されていません。</strong></p>
+                    <div class="bg-rose-50 p-4 rounded-lg mt-4 text-rose-800">
+                        <p class="font-bold">⚠️ 最も重要な注意点</p>
+                        認知症そのものよりも、高齢者における<strong>「ふらつきによる転倒・骨折」「物忘れ（一時的な認知機能低下）」「せん妄」</strong>といった即効性の副作用の危険性が非常に高く、日本のガイドラインでも高齢者への漫然とした長期投与は控えるよう強く推奨されています。
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 2: Drug Profiler -->
+        <section>
+            <h2 class="text-2xl sm:text-3xl font-bold text-center mb-10 text-slate-800">対象となる主な薬剤</h2>
+            <p class="text-center text-slate-600 mb-8 max-w-2xl mx-auto">デパスやサイレースは、脳の興奮を抑えることで不安を和らげたり、眠りを促す働きがあります。主に「ベンゾジアゼピン系（または類似薬）」に分類されます。</p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <!-- Card 1 -->
+                <div class="bg-white rounded-xl shadow-sm p-6 hover:shadow-md smooth-transition border border-slate-100 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 bg-teal-500 text-white text-xs font-bold px-3 py-1 rounded-bl-lg">抗不安薬・睡眠薬</div>
+                    <div class="text-4xl mb-4">💊</div>
+                    <h3 class="text-xl font-bold text-slate-800 mb-2">デパス <span class="text-sm font-normal text-slate-500">（一般名：エチゾラム）</span></h3>
+                    <p class="text-slate-600 text-sm mb-4">チエノジアゼピン系（ベンゾジアゼピン系とほぼ同等の作用）。不安や緊張を和らげ、筋肉のコリをほぐす作用も強い。睡眠導入剤としても広く処方される。</p>
+                    <ul class="text-sm text-slate-600 space-y-1 list-disc list-inside">
+                        <li>作用時間: 短時間型</li>
+                        <li>依存性: 注意が必要</li>
+                    </ul>
+                </div>
+                <!-- Card 2 -->
+                <div class="bg-white rounded-xl shadow-sm p-6 hover:shadow-md smooth-transition border border-slate-100 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 bg-indigo-500 text-white text-xs font-bold px-3 py-1 rounded-bl-lg">睡眠薬</div>
+                    <div class="text-4xl mb-4">🌙</div>
+                    <h3 class="text-xl font-bold text-slate-800 mb-2">サイレース <span class="text-sm font-normal text-slate-500">（一般名：フルニトラゼパム）</span></h3>
+                    <p class="text-slate-600 text-sm mb-4">ベンゾジアゼピン系睡眠薬。作用が強力で、中途覚醒（夜中に目が覚める）に対する効果が高い反面、翌朝まで薬効が持ち越すリスクがある。</p>
+                    <ul class="text-sm text-slate-600 space-y-1 list-disc list-inside">
+                        <li>作用時間: 中間型</li>
+                        <li>持ち越し効果: 注意が必要</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 3: Data Evidence (Interactive Chart) -->
+        <section id="data" class="scroll-mt-24">
+            <h2 class="text-2xl sm:text-3xl font-bold text-center mb-6 text-slate-800">研究データ：服用期間と認知症リスク</h2>
+            <p class="text-center text-slate-600 mb-8 max-w-3xl mx-auto">
+                フランスや台湾などで行われた大規模な観察研究では、ベンゾジアゼピン系薬剤の服用期間が長くなるほど、将来的なアルツハイマー型認知症のリスクが上昇するというデータが報告されています。
+            </p>
+
+            <div class="bg-white p-6 sm:p-8 rounded-2xl shadow-sm border border-slate-100">
+                <div class="flex justify-center space-x-4 mb-6">
+                    <button onclick="updateChart('duration')" class="px-4 py-2 bg-blue-600 text-white rounded-md text-sm font-medium hover:bg-blue-700 smooth-transition" id="btn-duration">服用期間によるリスク</button>
+                    <button onclick="updateChart('halflife')" class="px-4 py-2 bg-slate-200 text-slate-700 rounded-md text-sm font-medium hover:bg-slate-300 smooth-transition" id="btn-halflife">薬の強さ(半減期)によるリスク</button>
+                </div>
+                
+                <div class="chart-container">
+                    <canvas id="riskChart"></canvas>
+                </div>
+                
+                <p class="text-xs text-slate-400 mt-4 text-center">※BMJ 2014;349:g5205等の疫学研究データに基づく概念的なリスク増加率の表現です。個人の発症を決定づけるものではありません。</p>
+                
+                <div class="mt-6 p-4 bg-slate-50 rounded-lg text-sm text-slate-700" id="chart-insight">
+                    <strong>💡 インサイト：</strong> 3ヶ月未満の短期使用ではリスクの有意な上昇は見られませんが、半年、あるいは長年漫然と使い続けることで、統計的な認知症発症リスクが最大で約1.5倍程度に上昇することが示唆されています。
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 4: The Mechanism (Interactive Explainer) -->
+        <section id="mechanism" class="scroll-mt-24">
+            <h2 class="text-2xl sm:text-3xl font-bold text-center mb-10 text-slate-800">なぜ関連があるのか？（2つの仮説）</h2>
+            
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+                <div class="flex border-b border-slate-200">
+                    <button class="flex-1 py-4 px-6 text-center font-medium bg-slate-50 tab-active" onclick="switchTab(event, 'tab-1')">
+                        仮説1: 薬の直接的なダメージ
+                    </button>
+                    <button class="flex-1 py-4 px-6 text-center font-medium text-slate-500 hover:bg-slate-50 smooth-transition" onclick="switchTab(event, 'tab-2')">
+                        仮説2: 「逆の因果関係」
+                    </button>
+                </div>
+                
+                <div class="p-8">
+                    <!-- Tab 1 Content -->
+                    <div id="tab-1" class="tab-content block">
+                        <h3 class="text-xl font-bold text-slate-800 mb-4 text-center">仮説1：脳の予備能の低下（直接的要因）</h3>
+                        <p class="text-slate-600 mb-6 text-center max-w-2xl mx-auto">薬が脳の神経伝達物質（GABA）の働きを長期間変え続けることで、脳の学習や記憶に関わる機能が慢性的に抑え込まれ、結果として認知機能が低下しやすくなるという考え方です。</p>
+                        
+                        <div class="flex flex-col sm:flex-row items-center justify-center space-y-4 sm:space-y-0 sm:space-x-8 mt-8">
+                            <div class="w-32 h-32 rounded-full border-4 border-blue-200 flex items-center justify-center text-center p-2 text-sm font-bold bg-blue-50 text-blue-800">
+                                長期服用<br><span class="text-xs font-normal">(脳の活動抑制)</span>
+                            </div>
+                            <div class="text-3xl text-slate-400 font-bold">➔</div>
+                            <div class="w-32 h-32 rounded-full border-4 border-slate-200 flex items-center justify-center text-center p-2 text-sm font-bold bg-slate-50 text-slate-800">
+                                脳のネットワーク<br>機能の低下
+                            </div>
+                            <div class="text-3xl text-slate-400 font-bold">➔</div>
+                            <div class="w-32 h-32 rounded-full border-4 border-rose-200 flex items-center justify-center text-center p-2 text-sm font-bold bg-rose-50 text-rose-800">
+                                認知症<br>発症リスク上昇
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab 2 Content -->
+                    <div id="tab-2" class="tab-content hidden">
+                        <h3 class="text-xl font-bold text-slate-800 mb-4 text-center">仮説2：逆の因果関係（Protopathic Bias）</h3>
+                        <p class="text-slate-600 mb-6 text-center max-w-2xl mx-auto">認知症が発症する何年も前から「初期症状」として不眠や不安が現れることがあります。そのため、<strong>「睡眠薬を飲んだから認知症になった」のではなく、「認知症が始まりかけていたから（眠れなくなり）睡眠薬を飲み始めた」</strong>という見方です。医学界では現在この説も有力です。</p>
+                        
+                        <div class="bg-slate-50 p-6 rounded-lg">
+                            <div class="flex flex-col space-y-4">
+                                <div class="flex items-center space-x-4 bg-white p-4 rounded shadow-sm">
+                                    <div class="w-1/4 text-right font-bold text-rose-500">数年前〜</div>
+                                    <div class="w-3/4">脳内で認知症の原因物質の蓄積開始（無症状だが、脳はストレスを感じる）</div>
+                                </div>
+                                <div class="flex items-center space-x-4 bg-white p-4 rounded shadow-sm border-l-4 border-blue-500">
+                                    <div class="w-1/4 text-right font-bold text-slate-700">数年前〜直前</div>
+                                    <div class="w-3/4 font-medium text-blue-700">【不眠・不安・うつ状態】が出現 ➔ デパスやサイレースが処方される</div>
+                                </div>
+                                <div class="flex items-center space-x-4 bg-white p-4 rounded shadow-sm border-l-4 border-rose-600">
+                                    <div class="w-1/4 text-right font-bold text-slate-700">現在</div>
+                                    <div class="w-3/4 font-bold">明らかな認知症を発症（見かけ上、薬が原因に見えてしまう）</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 5: Real Dangers -->
+        <section class="bg-rose-50 -mx-4 sm:-mx-6 lg:-mx-8 px-4 sm:px-6 lg:px-8 py-16">
+            <div class="max-w-6xl mx-auto">
+                <h2 class="text-2xl sm:text-3xl font-bold text-center mb-4 text-rose-900">高齢者に対する「真の」危険性</h2>
+                <p class="text-center text-rose-700 mb-10 max-w-2xl mx-auto">
+                    将来の認知症リスクよりも、<strong>「いま起きるかもしれない副作用」</strong>の方が医学的にははるかに深刻に捉えられています。
+                </p>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-rose-100 text-center">
+                        <div class="text-5xl mb-4">💥</div>
+                        <h3 class="text-lg font-bold text-slate-800 mb-2">ふらつき・転倒・骨折</h3>
+                        <p class="text-sm text-slate-600 text-left">薬の筋肉を緩める作用（筋弛緩作用）により、夜中にトイレに起きた際などに転倒しやすくなります。高齢者の大腿骨骨折は寝たきりの原因トップクラスです。</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-rose-100 text-center">
+                        <div class="text-5xl mb-4">❓</div>
+                        <h3 class="text-lg font-bold text-slate-800 mb-2">せん妄・健忘</h3>
+                        <p class="text-sm text-slate-600 text-left">薬が効いている間の出来事を忘れてしまったり（前向性健忘）、一時的に幻覚を見たり興奮したりする「せん妄」が起こり、認知症と誤認されることがあります。</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-rose-100 text-center">
+                        <div class="text-5xl mb-4">🔗</div>
+                        <h3 class="text-lg font-bold text-slate-800 mb-2">依存と耐性</h3>
+                        <p class="text-sm text-slate-600 text-left">長期間飲むと「飲まないと眠れない・不安になる」という依存が形成されます。また、同じ量では効かなくなる「耐性」ができ、薬の量が増えていく悪循環に陥りやすいです。</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 6: Actionable Advice -->
+        <section id="action" class="scroll-mt-24">
+            <h2 class="text-2xl sm:text-3xl font-bold text-center mb-8 text-slate-800">どうすればいい？減薬と安全な対策</h2>
+            <div class="bg-yellow-50 border-l-4 border-yellow-400 p-4 mb-8 text-yellow-800 font-medium">
+                絶対やってはいけないこと：自己判断で急に薬をゼロにすること。激しい不眠や不安、離脱症状（痙攣など）が起きる危険があります。
+            </div>
+
+            <div class="space-y-4">
+                <!-- Accordion 1 -->
+                <div class="border border-slate-200 rounded-lg overflow-hidden bg-white">
+                    <button class="w-full px-6 py-4 text-left font-bold text-slate-800 bg-slate-50 hover:bg-slate-100 focus:outline-none flex justify-between items-center" onclick="toggleAccordion('acc-1')">
+                        <span>ステップ1：主治医との相談（漸減法）</span>
+                        <span id="icon-acc-1" class="text-slate-500 transform transition-transform duration-200">▼</span>
+                    </button>
+                    <div id="acc-1" class="accordion-content">
+                        <div class="p-6 text-slate-600 border-t border-slate-200">
+                            まずは処方している医師に「長期服用が心配なので、少しずつ減らしていきたい」と伝えてください。
+                            数ヶ月から半年、あるいはそれ以上かけて、薬を割ったり、隔日にしたりしながら、脳を驚かせないように少しずつ減らしていく「漸減法（ぜんげんほう）」が基本です。
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Accordion 2 -->
+                <div class="border border-slate-200 rounded-lg overflow-hidden bg-white">
+                    <button class="w-full px-6 py-4 text-left font-bold text-slate-800 bg-slate-50 hover:bg-slate-100 focus:outline-none flex justify-between items-center" onclick="toggleAccordion('acc-2')">
+                        <span>ステップ2：薬に頼らない不眠治療（CBT-I）</span>
+                        <span id="icon-acc-2" class="text-slate-500 transform transition-transform duration-200">▼</span>
+                    </button>
+                    <div id="acc-2" class="accordion-content">
+                        <div class="p-6 text-slate-600 border-t border-slate-200">
+                            「不眠に対する認知行動療法（CBT-I）」が世界的に推奨されています。<br>
+                            ・朝起きたら太陽の光を浴びる<br>
+                            ・日中に適度な運動をする<br>
+                            ・眠くなってから布団に入る（布団で悩まない）<br>
+                            ・カフェインやアルコールを控える<br>
+                            これら生活習慣の改善が、最終的に最も強力な睡眠導入剤となります。
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Accordion 3 -->
+                <div class="border border-slate-200 rounded-lg overflow-hidden bg-white">
+                    <button class="w-full px-6 py-4 text-left font-bold text-slate-800 bg-slate-50 hover:bg-slate-100 focus:outline-none flex justify-between items-center" onclick="toggleAccordion('acc-3')">
+                        <span>ステップ3：より安全な薬への切り替え</span>
+                        <span id="icon-acc-3" class="text-slate-500 transform transition-transform duration-200">▼</span>
+                    </button>
+                    <div id="acc-3" class="accordion-content">
+                        <div class="p-6 text-slate-600 border-t border-slate-200">
+                            完全に薬をゼロにするのが難しい場合、ベンゾジアゼピン系以外の、ふらつきや認知機能低下のリスクが少ない新しいタイプの睡眠薬（オレキシン受容体拮抗薬：ベルソムラ、デエビゴなどや、メラトニン受容体作動薬：ロゼレムなど）への切り替えを医師が提案することもあります。
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-slate-800 text-slate-300 py-8 text-center text-sm">
+        <div class="max-w-6xl mx-auto px-4">
+            <p class="mb-2">※本アプリケーションの情報は一般的な医学情報の提供を目的としたものであり、個別の診療に代わるものではありません。</p>
+            <p>治療の変更については、必ず担当の医師や薬剤師にご相談ください。</p>
+            <p class="mt-4 text-slate-500">© 2026 Interactive Medical Information</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // --- 1. Interactive Tabs Logic ---
+        function switchTab(evt, tabId) {
+            // Hide all tab content
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.add('hidden');
+                tab.classList.remove('block');
+            });
+            // Remove active style from all buttons
+            document.querySelectorAll('.tab-active').forEach(btn => {
+                btn.classList.remove('tab-active', 'border-b', 'border-blue-600');
+                btn.classList.add('text-slate-500');
+            });
+            
+            // Show selected tab content
+            document.getElementById(tabId).classList.remove('hidden');
+            document.getElementById(tabId).classList.add('block');
+            
+            // Add active style to clicked button
+            evt.currentTarget.classList.add('tab-active');
+            evt.currentTarget.classList.remove('text-slate-500');
+            evt.currentTarget.classList.add('text-blue-600');
+        }
+
+        // --- 2. Accordion Logic ---
+        function toggleAccordion(id) {
+            const content = document.getElementById(id);
+            const icon = document.getElementById('icon-' + id);
+            
+            if (content.style.maxHeight) {
+                // Close
+                content.style.maxHeight = null;
+                icon.style.transform = 'rotate(0deg)';
+            } else {
+                // Open
+                content.style.maxHeight = content.scrollHeight + "px";
+                icon.style.transform = 'rotate(180deg)';
+            }
+        }
+
+        // --- 3. Chart.js Logic ---
+        let riskChart = null;
+
+        // Data Configurations
+        const dataConfig = {
+            duration: {
+                labels: ['3ヶ月未満（短期）', '3〜6ヶ月', '6ヶ月以上（長期）'],
+                data: [1.05, 1.32, 1.84], // Example Odds/Hazard Ratios based loosely on lit
+                colors: ['#cbd5e1', '#60a5fa', '#ef4444'],
+                title: '服用期間とアルツハイマー病発症オッズ比 (目安)',
+                insight: '<strong>💡 インサイト：</strong> 3ヶ月未満の短期使用ではリスクの有意な上昇は見られませんが、半年以上の長期間使用において、発症オッズ比が約1.8倍に上昇したという海外の報告が存在します。'
+            },
+            halflife: {
+                labels: ['短時間作用型(デパス等)', '長時間作用型(サイレース等)'],
+                data: [1.43, 1.70],
+                colors: ['#fbbf24', '#f97316'],
+                title: '作用時間別リスク比較 (オッズ比)',
+                insight: '<strong>💡 インサイト：</strong> 薬の成分が体内に長く留まる「長時間作用型」の方が、脳への慢性的な影響が残りやすいため、よりリスクが高いとするデータがあります。'
+            }
+        };
+
+        function initChart() {
+            const ctx = document.getElementById('riskChart').getContext('2d');
+            
+            // Setup initial chart
+            riskChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: dataConfig.duration.labels,
+                    datasets: [{
+                        label: '認知症発症リスク（基準値を1.0とした場合）',
+                        data: dataConfig.duration.data,
+                        backgroundColor: dataConfig.duration.colors,
+                        borderRadius: 6,
+                        borderWidth: 1,
+                        borderColor: '#ffffff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        title: {
+                            display: true,
+                            text: dataConfig.duration.title,
+                            font: { size: 16, family: "'Noto Sans JP', sans-serif" }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return ' リスク比: ' + context.parsed.y + '倍';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 2.5,
+                            title: {
+                                display: true,
+                                text: 'オッズ比 (倍)'
+                            },
+                            grid: {
+                                color: '#f1f5f9'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        }
+                    },
+                    animation: {
+                        duration: 800,
+                        easing: 'easeOutQuart'
+                    }
+                }
+            });
+        }
+
+        function updateChart(type) {
+            const config = dataConfig[type];
+            
+            // Update chart data
+            riskChart.data.labels = config.labels;
+            riskChart.data.datasets[0].data = config.data;
+            riskChart.data.datasets[0].backgroundColor = config.colors;
+            riskChart.options.plugins.title.text = config.title;
+            riskChart.update();
+
+            // Update UI buttons
+            const btnDuration = document.getElementById('btn-duration');
+            const btnHalflife = document.getElementById('btn-halflife');
+
+            if (type === 'duration') {
+                btnDuration.className = "px-4 py-2 bg-blue-600 text-white rounded-md text-sm font-medium hover:bg-blue-700 smooth-transition";
+                btnHalflife.className = "px-4 py-2 bg-slate-200 text-slate-700 rounded-md text-sm font-medium hover:bg-slate-300 smooth-transition";
+            } else {
+                btnHalflife.className = "px-4 py-2 bg-blue-600 text-white rounded-md text-sm font-medium hover:bg-blue-700 smooth-transition";
+                btnDuration.className = "px-4 py-2 bg-slate-200 text-slate-700 rounded-md text-sm font-medium hover:bg-slate-300 smooth-transition";
+            }
+
+            // Update insight text
+            document.getElementById('chart-insight').innerHTML = config.insight;
+        }
+
+        // Initialize everything on load
+        window.addEventListener('DOMContentLoaded', () => {
+            initChart();
+        });
+
+    </script>
+</body>
+</html>
